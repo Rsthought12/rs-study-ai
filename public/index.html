@@ -25,7 +25,7 @@ button{cursor:pointer;border:0;border-radius:12px;padding:11px 14px;font-size:15
 .me .bub{background:linear-gradient(135deg,#10a37f,#047857);color:#fff;border-bottom-right-radius:5px}
 .ai .bub{background:linear-gradient(180deg,#1d1736,#17122b);border:1px solid #352a63;border-bottom-left-radius:5px}
 .bub h3{margin:.5em 0 .3em;color:#fbbf24;font-size:17px}.bub ul{margin:.3em 0;padding-left:20px}.bub code{background:#0008;padding:1px 6px;border-radius:6px}
-.acts{display:flex;gap:6px;margin-top:9px}.acts button{background:#2a2050;color:#d8d2f5;padding:5px 11px;font-size:12.5px;border-radius:99px}
+.acts{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}.acts button.continue{background:linear-gradient(90deg,#7c3aed,#db2777);color:#fff;font-weight:800;padding:8px 16px;font-size:14px}.acts button{background:#2a2050;color:#d8d2f5;padding:5px 11px;font-size:12.5px;border-radius:99px}
 .welcome{text-align:center;margin-top:8vh;color:#c7cedb}.welcome img{width:118px;height:118px;border-radius:50%;border:3px solid #fbbf24;box-shadow:0 10px 40px #7c3aed66}
 .welcome h2{font-size:30px;margin:14px 0 6px;background:linear-gradient(90deg,#fff,#fbbf24);-webkit-background-clip:text;color:transparent}
 .chips{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:620px;margin:22px auto 0}
@@ -69,12 +69,12 @@ button{cursor:pointer;border:0;border-radius:12px;padding:11px 14px;font-size:15
 <div class="libHead"><h2>📚 বই Library</h2><span class="prem">সোর্সসহ উত্তর</span><button id="libClose">✕ বন্ধ</button></div>
 <div class="libTabs"><button class="libTab on" data-tab="class10">🎓 ক্লাস টেনের সব বই</button><button class="libTab" data-tab="honours">🏛️ অনার্স</button><button class="libTab" data-tab="research">🔬 Research ও সোর্স</button></div>
 <input id="libSearch" placeholder="বই, বিষয় বা অধ্যায় খুঁজুন… যেমন: পদার্থ, মুক্তিযুদ্ধ, অর্থনীতি">
-<div id="libGrid"></div><small class="libNote">বিষয়ে চাপ দিলে AI অধ্যায়ভিত্তিক পড়া দেবে; অধ্যায়ে চাপ দিলে ঐ অধ্যায় বোঝাবে। প্রতিটি উত্তরের শেষে সোর্স/বইয়ের নাম থাকবে।</small>
+<div id="libGrid"></div><small class="libNote">বিষয়ে চাপ দিলে AI part-by-part বিস্তারিত পড়া দেবে; অধ্যায়ে চাপ দিলে ঐ অধ্যায় Part 1–5 + সারসংক্ষেপসহ বোঝাবে। প্রতিটি উত্তরের শেষে সোর্স/বইয়ের নাম থাকবে।</small>
 </div></div>
 <div id="msgs"></div>
 <div id="typing"><span class="tdots"><span></span><span></span><span></span></span> AI ভাবছে ও লিখছে…</div>
 <div id="bar"><div id="box"><textarea id="inp" rows="1" placeholder="প্রশ্ন লিখুন… যেমন: সালোকসংশ্লেষণ সহজে বোঝাও"></textarea><button id="send">পাঠাও ➤</button></div>
-<div class="hint">Enter = পাঠাও · Shift+Enter = নতুন লাইন · AI ভুল করতে পারে, গুরুত্বপূর্ণ তথ্য বইয়ে মিলিয়ে নিন</div></div>
+<div class="hint">অধ্যায়/টপিক বললে part-by-part বড় উত্তর আসবে · উত্তর বাকি থাকলে “পরের part” বাটন চাপুন · AI ভুল করতে পারে, বইয়ে মিলিয়ে নিন</div></div>
 </div>
 <script>
 let chats=[];try{chats=JSON.parse(localStorage.getItem('rsstudy')||'[]')}catch(e){}
@@ -93,9 +93,10 @@ function renderList(){$('list').innerHTML='';chats.forEach((c,i)=>{let b=documen
 function render(){renderList();let m=$('msgs');m.innerHTML='';
  if(cur===null||!chats[cur]||!chats[cur].msgs.length){
   m.innerHTML='<div class="welcome"><img src="/logo.png"><h2>আসসালামু আলাইকুম! 🎓</h2><p>আমি <b>Rs Study AI Premium</b>। পড়াশোনার যেকোনো প্রশ্ন করুন — বোঝানো, Note, MCQ, Exam প্রশ্ন সব হবে।</p><div class="chips">'+
-  ['📖 সালোকসংশ্লেষণ সহজে বোঝাও','📝 বাংলাদেশের মুক্তিযুদ্ধের note বানাও','✅ ভূগোল থেকে ১০টা MCQ দাও','🎯 পরীক্ষায় ভালো করার টিপস দাও'].map(q=>'<button class="chip" data-q="'+q.slice(2)+'">'+q+'</button>').join('')+'</div></div>';
+  ['📖 পদার্থবিজ্ঞান গতি অধ্যায় part-by-part বোঝাও','📝 বাংলাদেশের মুক্তিযুদ্ধের note বানাও','✅ ভূগোল থেকে ১০টা MCQ দাও','🎯 পরীক্ষায় ভালো করার টিপস দাও'].map(q=>'<button class="chip" data-q="'+q.slice(2)+'">'+q+'</button>').join('')+'</div></div>';
   m.querySelectorAll('.chip').forEach(b=>b.onclick=()=>ask(b.dataset.q));return}
  chats[cur].msgs.forEach((x,i)=>add(x.role,x.content,i));m.scrollTop=m.scrollHeight}
+function needsContinue(t){return /পরের part বাকি আছে/.test(t)||((/Part\s*1|পার্ট\s*১/.test(t))&&!(/Part\s*5|পার্ট\s*৫/.test(t)&&/সারসংক্ষেপ/.test(t)))}
 function add(role,text,idx){let r=document.createElement('div');r.className='row '+(role==='user'?'me':'ai');
  if(role!=='user'){let a=document.createElement('img');a.className='ava';a.src='/logo.png';r.appendChild(a)}
  let b=document.createElement('div');b.className='bub';
@@ -104,7 +105,10 @@ function add(role,text,idx){let r=document.createElement('div');r.className='row
   let cp=document.createElement('button');cp.textContent='📋 Copy';
   cp.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(text);cp.textContent='✅ Copied';setTimeout(()=>cp.textContent='📋 Copy',1500)};
   acts.appendChild(cp);
-  if(idx===chats[cur].msgs.length-1){let rg=document.createElement('button');rg.textContent='↻ আবার উত্তর';
+  if(idx===chats[cur].msgs.length-1){
+   if(needsContinue(text)){let ct=document.createElement('button');ct.className='continue';ct.textContent='⏭️ পরের part';
+    ct.onclick=()=>ask('পরের part দাও — আগের অধ্যায়ের বাকি অংশ part-by-part বিস্তারিত লেখো, আগের অংশ repeat করো না।');acts.appendChild(ct)}
+   let rg=document.createElement('button');rg.textContent='↻ আবার উত্তর';
    rg.onclick=()=>regenerate();acts.appendChild(rg)}
   b.appendChild(acts)}
  r.appendChild(b);$('msgs').appendChild(r);$('msgs').scrollTop=$('msgs').scrollHeight;return b}
@@ -177,11 +181,11 @@ function renderLibrary(){
    let card=document.createElement('div');card.className='libCard';
    card.innerHTML='<h3>'+x.icon+' '+esc(x.name)+'</h3><p><b>বই:</b> '+esc(x.book)+'<br>'+x.chapters.length+'টি অধ্যায়/বিষয়</p>';
    let askBtn=document.createElement('button');askBtn.className='mode on';askBtn.textContent='🤖 এই বই থেকে পড়া দাও';
-   askBtn.onclick=()=>{closeLibrary();ask('ক্লাস টেনের '+x.name+' বইয়ের অধ্যায়ভিত্তিক গুরুত্বপূর্ণ পড়া, প্রশ্ন নমুনা ও পরীক্ষার টিপস দাও। শেষে সোর্স/বইয়ের নাম দাও।')};
+   askBtn.onclick=()=>{closeLibrary();ask('ক্লাস টেনের '+x.name+' বইয়ের গুরুত্বপূর্ণ অধ্যায়গুলো part-by-part বিস্তারিত পড়া দাও: Part 1 ধারণা, Part 2 সূত্র/নিয়ম, Part 3 উদাহরণ, Part 4 প্রশ্ন-উত্তর, Part 5 MCQ, সারসংক্ষেপ। শেষে সোর্স/বইয়ের নাম দাও।')};
    card.appendChild(askBtn);card.appendChild(document.createElement('br'));
    x.chapters.filter(c=>!q||c.toLowerCase().includes(q)||x.name.toLowerCase().includes(q)).forEach(c=>{
     let b=document.createElement('button');b.className='chap';b.textContent=c;
-    b.onclick=()=>{closeLibrary();ask('ক্লাস টেনের '+x.name+' বইয়ের "'+c+'" অধ্যায়টি সহজে বোঝাও, গুরুত্বপূর্ণ প্রশ্ন দাও এবং শেষে সোর্স/বইয়ের নাম দাও।')};
+    b.onclick=()=>{closeLibrary();ask('ক্লাস টেনের '+x.name+' বইয়ের "'+c+'" অধ্যায়টি part-by-part বিস্তারিত বোঝাও: Part 1 ধারণা, Part 2 সূত্র/নিয়ম, Part 3 উদাহরণ, Part 4 প্রশ্ন-উত্তর, Part 5 MCQ, সারসংক্ষেপ। শেষে সোর্স/বইয়ের নাম দাও।')};
     card.appendChild(b)});
    grid.appendChild(card)});
  }else if(libTab==='honours'){
