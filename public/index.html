@@ -40,17 +40,37 @@ button{cursor:pointer;border:0;border-radius:12px;padding:11px 14px;font-size:15
 #send{background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;font-weight:800;padding:0 22px;border-radius:15px}
 #send:disabled{opacity:.5}.hint{text-align:center;color:#8f84b8;font-size:12px;margin-top:7px}
 #menu{display:none;background:#1e1738;color:#fff}
+#libraryBtn{background:linear-gradient(90deg,#f59e0b,#db2777);color:#fff;font-weight:800}
+#libOverlay{display:none;position:fixed;inset:0;z-index:30;background:rgba(5,3,12,.78);backdrop-filter:blur(6px);padding:18px}
+#libOverlay.open{display:block}
+#libPanel{max-width:980px;height:100%;margin:0 auto;background:linear-gradient(180deg,#1d1736,#120d24);border:1px solid #45357f;border-radius:22px;padding:18px;display:flex;flex-direction:column;box-shadow:0 24px 80px #000c}
+.libHead{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.libHead h2{margin:0;flex:1;font-size:24px}
+#libClose{background:#2a2050;color:#fff}.libTabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.libTab{background:#241b47;color:#d8d2f5;border:1px solid #45357f}.libTab.on{background:linear-gradient(90deg,#7c3aed,#db2777);color:#fff;font-weight:800}
+#libSearch{width:100%;padding:13px 15px;border-radius:14px;border:1.5px solid #45357f;background:#0f0a20;color:#fff;font-size:16px;outline:0}
+#libGrid{overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:12px;padding:14px 2px}
+.libCard{background:#1a1433;border:1px solid #3a2d68;border-radius:17px;padding:15px;text-align:left;color:#eef0f6}
+.libCard:hover{border-color:#fbbf24}.libCard h3{margin:0 0 7px;color:#fbbf24;font-size:18px}.libCard p{margin:0 0 10px;color:#c7cedb;line-height:1.55;font-size:14px}
+.chap{display:inline-block;margin:3px;padding:5px 8px;border-radius:99px;background:#2a2050;color:#e8e2ff;font-size:12.5px}
+.chap:hover{background:#7c3aed}.libNote{color:#b8aede;line-height:1.6}
+@media(max-width:720px){#libOverlay{padding:8px}#libPanel{padding:13px}.libHead h2{font-size:20px}}
 @media(max-width:720px){#side{position:fixed;z-index:9;height:100dvh;left:-285px;transition:.25s}#side.open{left:0;box-shadow:20px 0 60px #000a}#menu{display:block}.chips{grid-template-columns:1fr}.bub{max-width:90%}}
 </style></head><body>
 <aside id="side"><div class="brand"><img src="/logo.png" alt="Rs Study AI"><div><h1>Rs Study AI</h1><small>পড়াশোনার AI সহকারী</small></div></div>
 <span class="prem">⭐ PREMIUM VERSION · সম্পূর্ণ ফ্রি</span>
-<button id="new">＋ নতুন Chat</button><div id="list"></div>
+<button id="new">＋ নতুন Chat</button><button id="libraryBtn">📚 বই Library</button><div id="list"></div>
 <small style="margin-top:auto;color:#9d92c4">Mode বেছে Note, MCQ, Exam প্রশ্ন বানান।<br>উত্তর copy করে খাতায় লিখতে পারবেন।</small></aside>
 <div id="main">
 <div id="top"><button id="menu">☰</button>
 <button class="mode on" data-m="chat">💬 Chat</button><button class="mode" data-m="explain">📖 বোঝাও</button>
 <button class="mode" data-m="note">📝 Note</button><button class="mode" data-m="mcq">✅ MCQ</button>
-<button class="mode" data-m="summary">📌 Summary</button><button class="mode" data-m="exam">🎯 Exam প্রশ্ন</button></div>
+<button class="mode" data-m="summary">📌 Summary</button><button class="mode" data-m="exam">🎯 Exam প্রশ্ন</button><button class="mode" data-m="research">🔬 Research</button><button class="mode" id="libraryTop">📚 বই Library</button></div>
+<div id="libOverlay" role="dialog" aria-label="বই Library"><div id="libPanel">
+<div class="libHead"><h2>📚 বই Library</h2><span class="prem">সোর্সসহ উত্তর</span><button id="libClose">✕ বন্ধ</button></div>
+<div class="libTabs"><button class="libTab on" data-tab="class10">🎓 ক্লাস টেনের সব বই</button><button class="libTab" data-tab="honours">🏛️ অনার্স</button><button class="libTab" data-tab="research">🔬 Research ও সোর্স</button></div>
+<input id="libSearch" placeholder="বই, বিষয় বা অধ্যায় খুঁজুন… যেমন: পদার্থ, মুক্তিযুদ্ধ, অর্থনীতি">
+<div id="libGrid"></div><small class="libNote">বিষয়ে চাপ দিলে AI অধ্যায়ভিত্তিক পড়া দেবে; অধ্যায়ে চাপ দিলে ঐ অধ্যায় বোঝাবে। প্রতিটি উত্তরের শেষে সোর্স/বইয়ের নাম থাকবে।</small>
+</div></div>
 <div id="msgs"></div>
 <div id="typing"><span class="tdots"><span></span><span></span><span></span></span> AI ভাবছে ও লিখছে…</div>
 <div id="bar"><div id="box"><textarea id="inp" rows="1" placeholder="প্রশ্ন লিখুন… যেমন: সালোকসংশ্লেষণ সহজে বোঝাও"></textarea><button id="send">পাঠাও ➤</button></div>
@@ -109,6 +129,81 @@ $('inp').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preve
 $('inp').addEventListener('input',e=>{e.target.style.height='auto';e.target.style.height=Math.min(140,e.target.scrollHeight)+'px'});
 $('new').onclick=()=>{cur=null;render();$('side').classList.remove('open');$('inp').focus()};
 $('menu').onclick=()=>$('side').classList.toggle('open');
-document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('.mode').forEach(x=>x.classList.toggle('on',x===b))});
+document.querySelectorAll('.mode[data-m]').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+
+const LIBRARY=[
+{name:'বাংলা',icon:'📖',book:'NCTB বাংলা সাহিত্য, সহপাঠ ও বাংলা ব্যাকরণ ও নির্মিতি',chapters:['অপরিচিতা','বিলাসী','আমার পথ','মানবকল্যাণ','মাসি-পিসি','বায়ান্নর দিনগুলো','রেইনকোট','মহাজাগতিক কিউরেটর','নেকলেস','সোনার তরী','বিদ্রোহী','প্রতিদান','তাহারেই পড়ে মনে','আঠারো বছর বয়স','ফেব্রুয়ারি ১৯৬৯','আমি কিংবদন্তির কথা বলছি','লালসালু','সিরাজউদ্দৌলা','ব্যাকরণ ও নির্মিতি']},
+{name:'English',icon:'🔤',book:'NCTB English For Today; English Grammar and Composition',chapters:['Seen Passage','Vocabulary','Tense','Articles','Prepositions','Connectors','Right Forms of Verbs','Narration','Punctuation','Tag Questions','Suffix & Prefix','Sentence Transformation','Paragraph & Composition','Dialogue','Letter & Email','Graph & Chart','Completing Story']},
+{name:'গণিত',icon:'➗',book:'NCTB মাধ্যমিক গণিত',chapters:['বাস্তব সংখ্যা','সেট ও ফাংশন','বীজগাণিতিক রাশি','সূচক ও লগারিদম','এক চলক বিশিষ্ট সমীকরণ','রেখা, কোণ ও ত্রিভুজ','ব্যবহারিক জ্যামিতি','বৃত্ত','ত্রিকোণমিতিক অনুপাত','দূরত্ব ও উচ্চতা','বীজগাণিতিক অনুপাত ও সমানুপাত','দুই চলক বিশিষ্ট সরল সহসমীকরণ','সসীম ধারা','অনুপাত, সদৃশতা ও প্রতিসমতা','ক্ষেত্রফল সম্পর্কিত উপপাদ্য ও সম্পাদ্য','পরিমিতি','পরিসংখ্যান','সম্ভাবনা']},
+{name:'পদার্থবিজ্ঞান',icon:'⚛️',book:'NCTB মাধ্যমিক পদার্থবিজ্ঞান',chapters:['ভৌত রাশি ও পরিমাপ','গতি','বল','কাজ, শক্তি ও ক্ষমতা','পদার্থের অবস্থা ও চাপ','বস্তুর ওপর তাপের প্রভাব','তরঙ্গ ও শব্দ','আলোর প্রতিফলন','আলোর প্রতিসরণ','স্থির তড়িৎ','চল তড়িৎ','তড়িতের চৌম্বক ক্রিয়া','আধুনিক পদার্থবিজ্ঞান ও ইলেকট্রনিক্স','জীবন বাঁচাতে পদার্থবিজ্ঞান']},
+{name:'রসায়ন',icon:'🧪',book:'NCTB মাধ্যমিক রসায়ন',chapters:['রসায়নের ধারণা','পদার্থের অবস্থা','পদার্থের গঠন','পর্যায় সারণি','রাসায়নিক বন্ধন','মোলের ধারণা ও রাসায়নিক গণনা','রাসায়নিক বিক্রিয়া','রসায়ন ও শক্তি','এসিড-ক্ষার সমতা','খনিজ সম্পদ: ধাতু-অধাতু','খনিজ সম্পদ: জীবাশ্ম','আমাদের জীবনে রসায়ন']},
+{name:'জীববিজ্ঞান',icon:'🧬',book:'NCTB মাধ্যমিক জীববিজ্ঞান',chapters:['জীবন পাঠ','কোষ ও টিস্যু','কোষ বিভাজন','জীবনীশক্তি','খাদ্য, পুষ্টি ও পরিপাক','জীবে পরিবহন','গ্যাসীয় বিনিময়','রেচন প্রক্রিয়া','দৃঢ়তা প্রদান ও চলন','সমন্বয় ও নিয়ন্ত্রণ','জীবের প্রজনন','জীবের পরিবেশ','জীব প্রযুক্তি','জিনতত্ত্ব ও বিবর্তন']},
+{name:'উচ্চতর গণিত',icon:'📐',book:'NCTB মাধ্যমিক উচ্চতর গণিত',chapters:['সেট ও ফাংশন','বীজগাণিতিক রাশি','জ্যামিতি','জ্যামিতিক অঙ্কন','সমীকরণ','অসমতা','অসীম ধারা','ত্রিকোণমিতি','সূচকীয় ও লগারিদমীয় ফাংশন','দ্বিপদী বিস্তৃতি','স্থানাঙ্ক জ্যামিতি','সমতলীয় ভেক্টর','ঘন জ্যামিতি','সম্ভাবনা']},
+{name:'ICT / তথ্য ও যোগাযোগ প্রযুক্তি',icon:'💻',book:'NCTB তথ্য ও যোগাযোগ প্রযুক্তি',chapters:['তথ্য ও যোগাযোগ প্রযুক্তি: বিশ্ব ও বাংলাদেশ প্রেক্ষিত','কম্পিউটার ও কম্পিউটার ব্যবহারকারীর নিরাপত্তা','আমার শিক্ষায় ইন্টারনেট','আমার লেখালেখি ও হিসাব','মাল্টিমিডিয়া ও গ্রাফিক্স','ডেটাবেজের ব্যবহার']},
+{name:'বাংলাদেশ ও বিশ্বপরিচয়',icon:'🌍',book:'NCTB বাংলাদেশ ও বিশ্বপরিচয়',chapters:['পূর্ব বাংলার আন্দোলন ও জাতীয়তাবাদের বিকাশ','স্বাধীন বাংলাদেশ','সৌরজগৎ ও ভূমণ্ডল','বাংলাদেশের ভূপ্রকৃতি ও জলবায়ু','বাংলাদেশের নদ-নদী ও প্রাকৃতিক সম্পদ','রাষ্ট্র, নাগরিকতা ও আইন','বাংলাদেশ সরকারের অঙ্গসমূহ','বাংলাদেশের গণতন্ত্র ও নির্বাচন','জাতিসংঘ ও বাংলাদেশ','টেকসই উন্নয়ন অভীষ্ট','জাতীয় সম্পদ ও অর্থনৈতিক ব্যবস্থা','অর্থ ও ব্যাংক ব্যবস্থা','বাংলাদেশের পরিবার কাঠামো ও সামাজিকীকরণ','বাংলাদেশের সামাজিক পরিবর্তন']},
+{name:'ধর্ম ও নৈতিক শিক্ষা',icon:'🕌',book:'NCTB ইসলাম ও নৈতিক শিক্ষা (অন্যান্য ধর্মের বইও জিজ্ঞেস করা যাবে)',chapters:['আকাইদ ও নৈতিক জীবন','শরিয়তের উৎস','ইবাদত','আখলাক','আদর্শ জীবনচরিত']}
+];
+const HONOURS=[
+{name:'বাংলা',areas:'প্রাচীন ও মধ্যযুগের সাহিত্য, আধুনিক কবিতা, উপন্যাস, নাটক, ছোটগল্প, ভাষাবিজ্ঞান, লোকসাহিত্য'},
+{name:'English',areas:'Poetry, Drama, Fiction, Literary Theory, Linguistics, American & Postcolonial Literature'},
+{name:'ইতিহাস',areas:'বাংলার ইতিহাস, দক্ষিণ এশিয়া, আধুনিক বিশ্ব, মুক্তিযুদ্ধ, ঐতিহাসিক গবেষণা পদ্ধতি'},
+{name:'ইসলামের ইতিহাস ও সংস্কৃতি',areas:'ইসলামের উত্থান, উমাইয়া-আব্বাসীয় যুগ, মুসলিম বাংলা, স্থাপত্য ও সংস্কৃতি'},
+{name:'দর্শন',areas:'যুক্তিবিদ্যা, নীতিবিদ্যা, পাশ্চাত্য ও ভারতীয় দর্শন, জ্ঞানতত্ত্ব, অধিবিদ্যা'},
+{name:'রাষ্ট্রবিজ্ঞান',areas:'রাজনৈতিক তত্ত্ব, বাংলাদেশের রাজনীতি, আন্তর্জাতিক সম্পর্ক, জনপ্রশাসন, তুলনামূলক সরকার'},
+{name:'সমাজবিজ্ঞান',areas:'সমাজতত্ত্ব, গবেষণা পদ্ধতি, সামাজিক পরিবর্তন, পরিবার, নগর ও গ্রামীণ সমাজ'},
+{name:'অর্থনীতি',areas:'ব্যষ্টি ও সামষ্টিক অর্থনীতি, গাণিতিক অর্থনীতি, উন্নয়ন, আন্তর্জাতিক বাণিজ্য, অর্থমিতি'},
+{name:'ভূগোল ও পরিবেশ',areas:'ভূ-আকৃতি, জলবায়ু, GIS ও Remote Sensing, নগর পরিকল্পনা, পরিবেশ ব্যবস্থাপনা'},
+{name:'মনোবিজ্ঞান',areas:'সাধারণ মনোবিজ্ঞান, বিকাশ, ব্যক্তিত্ব, অস্বাভাবিক মনোবিজ্ঞান, গবেষণা ও পরিসংখ্যান'},
+{name:'সমাজকর্ম',areas:'সমাজকল্যাণ, কেস ওয়ার্ক, গ্রুপ ওয়ার্ক, কমিউনিটি উন্নয়ন, সামাজিক নীতি'},
+{name:'হিসাববিজ্ঞান',areas:'Financial Accounting, Cost Accounting, Auditing, Taxation, Management Accounting'},
+{name:'ফিন্যান্স ও ব্যাংকিং',areas:'Corporate Finance, Banking, Investment, Financial Markets, Risk Management'},
+{name:'মার্কেটিং',areas:'Consumer Behaviour, Brand Management, Digital Marketing, Marketing Research'},
+{name:'ব্যবস্থাপনা',areas:'Principles of Management, HRM, Organizational Behaviour, Strategic Management'},
+{name:'পদার্থবিজ্ঞান',areas:'Mechanics, Electromagnetism, Thermodynamics, Quantum Mechanics, Solid State, Nuclear Physics'},
+{name:'রসায়ন',areas:'Organic, Inorganic, Physical, Analytical Chemistry, Spectroscopy, Biochemistry'},
+{name:'গণিত',areas:'Calculus, Linear Algebra, Differential Equations, Real Analysis, Statistics, Numerical Methods'},
+{name:'উদ্ভিদবিজ্ঞান',areas:'Plant Physiology, Taxonomy, Ecology, Genetics, Microbiology, Biotechnology'},
+{name:'প্রাণিবিদ্যা',areas:'Animal Diversity, Physiology, Entomology, Fisheries, Wildlife, Evolution'},
+{name:'Computer Science',areas:'Programming, Data Structures, Algorithms, Database, Operating System, AI & Machine Learning'}
+];
+let libTab='class10';
+function closeLibrary(){$('libOverlay').classList.remove('open')}
+function openLibrary(){$('libOverlay').classList.add('open');renderLibrary();setTimeout(()=>$('libSearch').focus(),50)}
+function setMode(m){mode=m;document.querySelectorAll('.mode[data-m]').forEach(x=>x.classList.toggle('on',x.dataset.m===m))}
+function renderLibrary(){
+ const q=($('libSearch').value||'').trim().toLowerCase();const grid=$('libGrid');grid.innerHTML='';
+ if(libTab==='class10'){
+  LIBRARY.filter(x=>!q||x.name.toLowerCase().includes(q)||x.book.toLowerCase().includes(q)||x.chapters.some(c=>c.toLowerCase().includes(q))).forEach(x=>{
+   let card=document.createElement('div');card.className='libCard';
+   card.innerHTML='<h3>'+x.icon+' '+esc(x.name)+'</h3><p><b>বই:</b> '+esc(x.book)+'<br>'+x.chapters.length+'টি অধ্যায়/বিষয়</p>';
+   let askBtn=document.createElement('button');askBtn.className='mode on';askBtn.textContent='🤖 এই বই থেকে পড়া দাও';
+   askBtn.onclick=()=>{closeLibrary();ask('ক্লাস টেনের '+x.name+' বইয়ের অধ্যায়ভিত্তিক গুরুত্বপূর্ণ পড়া, প্রশ্ন নমুনা ও পরীক্ষার টিপস দাও। শেষে সোর্স/বইয়ের নাম দাও।')};
+   card.appendChild(askBtn);card.appendChild(document.createElement('br'));
+   x.chapters.filter(c=>!q||c.toLowerCase().includes(q)||x.name.toLowerCase().includes(q)).forEach(c=>{
+    let b=document.createElement('button');b.className='chap';b.textContent=c;
+    b.onclick=()=>{closeLibrary();ask('ক্লাস টেনের '+x.name+' বইয়ের "'+c+'" অধ্যায়টি সহজে বোঝাও, গুরুত্বপূর্ণ প্রশ্ন দাও এবং শেষে সোর্স/বইয়ের নাম দাও।')};
+    card.appendChild(b)});
+   grid.appendChild(card)});
+ }else if(libTab==='honours'){
+  HONOURS.filter(x=>!q||x.name.toLowerCase().includes(q)||x.areas.toLowerCase().includes(q)).forEach(x=>{
+   let card=document.createElement('div');card.className='libCard';
+   card.innerHTML='<h3>🏛️ অনার্স: '+esc(x.name)+'</h3><p>'+esc(x.areas)+'</p>';
+   let b=document.createElement('button');b.className='mode on';b.textContent='🤖 সিলেবাস ও পড়ার গাইড দাও';
+   b.onclick=()=>{closeLibrary();ask('অনার্স '+x.name+' বিষয়ের বছরভিত্তিক কোর্স, গুরুত্বপূর্ণ টপিক, বইয়ের নাম ও পড়ার গাইড দাও। শেষে সোর্স/বইয়ের নাম দাও।')};
+   card.appendChild(b);grid.appendChild(card)});
+ }else{
+  let card=document.createElement('div');card.className='libCard';
+  card.innerHTML='<h3>🔬 Research Mode</h3><p>গবেষণা প্রশ্ন, পটভূমি, সাহিত্য পর্যালোচনা, পদ্ধতি, বিশ্লেষণ, সীমাবদ্ধতা ও APA ধাঁচে তথ্যসূত্র। ভুয়া DOI/লেখক বানানো হবে না; অনিশ্চিত উৎসে “যাচাই প্রয়োজন” লেখা থাকবে।</p><p><b>সোর্সের উদাহরণ:</b><br>লেখক, A. A. (বছর)। প্রবন্ধের শিরোনাম। <i>Journal Name, খণ্ড</i>(সংখ্যা), পৃষ্ঠা। DOI (যাচাই প্রয়োজন)</p>';
+  let b=document.createElement('button');b.className='mode on';b.textContent='🔬 Research শুরু করো';
+  b.onclick=()=>{closeLibrary();setMode('research');$('inp').value='আমার গবেষণার বিষয়: ';$('inp').focus()};
+  card.appendChild(b);grid.appendChild(card);
+ }
+ if(!grid.children.length)grid.innerHTML='<p class="libNote">কিছু পাওয়া যায়নি। অন্য নামে খুঁজুন।</p>';
+}
+
+$('libraryBtn').onclick=openLibrary;$('libraryTop').onclick=openLibrary;$('libClose').onclick=closeLibrary;
+$('libOverlay').addEventListener('click',e=>{if(e.target.id==='libOverlay')closeLibrary()});
+$('libSearch').addEventListener('input',renderLibrary);
+document.querySelectorAll('.libTab').forEach(b=>b.onclick=()=>{libTab=b.dataset.tab;document.querySelectorAll('.libTab').forEach(x=>x.classList.toggle('on',x===b));renderLibrary()});
 render();
 </script></body></html>
